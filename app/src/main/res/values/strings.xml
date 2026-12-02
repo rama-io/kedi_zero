@@ -67,6 +67,8 @@
     <string name="err_duplicate">This source is already in the list</string>
     <string name="err_no_releases">No version with an apk file was found</string>
     <string name="err_download">Download failed</string>
+    <string name="err_download_reason">Download failed: %1$s</string>
+    <string name="err_download_tls">secure connection could not be verified</string>
     <string name="err_invalid_apk">The downloaded file is not a valid apk</string>
     <string name="err_install_start">Could not start the install</string>
     <string name="err_bad_backup">This is not a kedi_zero backup file</string>
