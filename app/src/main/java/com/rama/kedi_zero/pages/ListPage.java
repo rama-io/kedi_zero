@@ -3,6 +3,7 @@ package com.rama.kedi_zero.pages;
 import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.MotionEvent;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -34,8 +35,14 @@ public final class ListPage {
     private final View root;
     private final LinearLayout container;
     private final TextView empty;
-    private final Button checkButton;
+    private final TextView hint;
+    private final Button addButton;
     private boolean checking;
+
+    /** Pulling the list down past the top by this much (dp) and letting go checks for updates. */
+    private static final float PULL_DP = 80f;
+    private float pullStartY = -1f;
+    private boolean pullArmed;
 
     public ListPage(Main main, ViewGroup parent) {
         this.main = main;
@@ -43,8 +50,54 @@ public final class ListPage {
         parent.addView(root);
         container = root.findViewById(R.id.list_container);
         empty = root.findViewById(R.id.list_empty);
-        checkButton = root.findViewById(R.id.check_updates_button);
-        checkButton.setOnClickListener(Haptics.onClick(v -> checkAll(true)));
+        hint = root.findViewById(R.id.list_hint);
+        addButton = root.findViewById(R.id.add_app_button);
+        addButton.setOnClickListener(Haptics.onClick(v -> AddAppDialog.show(main, () -> {
+            refresh();
+            main.retheme();
+        })));
+        final float threshold = PULL_DP * main.getResources().getDisplayMetrics().density;
+        root.findViewById(R.id.list_scroll).setOnTouchListener((v, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    pullStartY = v.getScrollY() == 0 ? event.getRawY() : -1f;
+                    pullArmed = false;
+                    break;
+                case MotionEvent.ACTION_MOVE:
+                    if (pullStartY < 0 && v.getScrollY() == 0) pullStartY = event.getRawY();
+                    if (pullStartY >= 0 && !checking) {
+                        boolean armed = event.getRawY() - pullStartY > threshold;
+                        if (armed != pullArmed) {
+                            pullArmed = armed;
+                            showHint(armed ? main.getString(R.string.hint_pull_release) : null);
+                        }
+                    }
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    boolean fire = pullArmed && event.getActionMasked() == MotionEvent.ACTION_UP;
+                    pullArmed = false;
+                    pullStartY = -1f;
+                    if (fire) {
+                        checkAll(true);
+                    } else if (!checking) {
+                        showHint(null);
+                    }
+                    break;
+                default:
+                    break;
+            }
+            return false; // never consume: the list scrolls as usual
+        });
+    }
+
+    private void showHint(String text) {
+        if (text == null) {
+            hint.setVisibility(View.GONE);
+        } else {
+            hint.setText(FontManager.sanitizeForFont(text));
+            hint.setVisibility(View.VISIBLE);
+        }
     }
 
     public View view() {
@@ -56,7 +109,6 @@ public final class ListPage {
         container.removeAllViews();
         List<AppEntry> entries = AppStore.get(main).all();
         empty.setVisibility(entries.isEmpty() ? View.VISIBLE : View.GONE);
-        checkButton.setEnabled(!entries.isEmpty() && !checking);
         for (AppEntry e : entries) {
             container.addView(buildRow(e));
         }
@@ -96,20 +148,19 @@ public final class ListPage {
     /**
      * Checks every source in the background.
      *
-     * @param manual true when the user pressed the button, which also shows the result as a toast
+     * @param manual true when the user pulled the list down, which also shows the result as a toast
      */
     public void checkAll(final boolean manual) {
         if (checking) return;
         if (AppStore.get(main).all().isEmpty()) return;
         checking = true;
-        checkButton.setEnabled(false);
-        checkButton.setText(R.string.btn_checking);
+        showHint(main.getString(R.string.label_checking_updates));
         Tasks.io(() -> {
             final int[] result = UpdateChecker.checkAll(main.getApplicationContext());
             Tasks.main(() -> {
                 checking = false;
                 if (!main.alive()) return;
-                checkButton.setText(R.string.btn_check_updates);
+                showHint(null);
                 refresh();
                 main.retheme();
                 if (manual) {

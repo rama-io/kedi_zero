@@ -14,19 +14,17 @@ import com.rama.kedi_zero.data.UpdateJob;
 import com.rama.kedi_zero.helpers.SystemBars;
 import com.rama.kedi_zero.managers.FontManager;
 import com.rama.kedi_zero.managers.ThemeManager;
-import com.rama.kedi_zero.pages.AddPage;
 import com.rama.kedi_zero.pages.ListPage;
 import com.rama.kedi_zero.pages.SettingsPage;
 import com.rama.kedi_zero.widgets.WdNavbar;
 
-/** Hosts the three pages (list, add, settings) above the navbar. */
+/** Hosts the two pages (list, settings) above the navbar. */
 public class Main extends BaseActivity {
     public static final int REQ_EXPORT = 1;
     public static final int REQ_IMPORT = 2;
     private static final String STATE_PAGE = "page";
 
     private ListPage listPage;
-    private AddPage addPage;
     private SettingsPage settingsPage;
     private WdNavbar navbar;
     private int page = WdNavbar.LIST;
@@ -42,7 +40,6 @@ public class Main extends BaseActivity {
 
         ViewGroup content = findViewById(R.id.content);
         listPage = new ListPage(this, content);
-        addPage = new AddPage(this, content);
         settingsPage = new SettingsPage(this, content);
         FontManager.apply(root, FontManager.getJersey25(this));
 
@@ -82,7 +79,6 @@ public class Main extends BaseActivity {
     public void show(int target) {
         page = target;
         listPage.view().setVisibility(target == WdNavbar.LIST ? View.VISIBLE : View.GONE);
-        addPage.view().setVisibility(target == WdNavbar.ADD ? View.VISIBLE : View.GONE);
         settingsPage.view().setVisibility(target == WdNavbar.SETTINGS ? View.VISIBLE : View.GONE);
         if (target == WdNavbar.LIST) listPage.refresh();
         updateBackCallback();

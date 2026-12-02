@@ -15,19 +15,6 @@
     <View style="@style/SeparatorListHorizontalSmall" />
 
     <FrameLayout
-        android:id="@+id/nav_add"
-        style="@style/NavBtn">
-
-        <ImageView
-            android:id="@+id/nav_add_icon"
-            style="@style/Icon24"
-            android:contentDescription="@string/alt_nav_add"
-            android:src="@drawable/px_plus" />
-    </FrameLayout>
-
-    <View style="@style/SeparatorListHorizontalSmall" />
-
-    <FrameLayout
         android:id="@+id/nav_settings"
         style="@style/NavBtn">
 

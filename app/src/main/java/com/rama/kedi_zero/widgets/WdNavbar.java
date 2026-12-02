@@ -12,18 +12,17 @@ import com.rama.kedi_zero.R;
 import com.rama.kedi_zero.helpers.Haptics;
 import com.rama.kedi_zero.objects.Themes;
 
-/** Bottom bar with the three pages: list, add and settings. */
+/** Bottom bar with the two pages: list and settings. */
 public class WdNavbar extends LinearLayout {
     public static final int LIST = 0;
-    public static final int ADD = 1;
-    public static final int SETTINGS = 2;
+    public static final int SETTINGS = 1;
 
     public interface OnNavigateListener {
         void onNavigate(int page);
     }
 
-    private final View[] buttons = new View[3];
-    private final ImageView[] icons = new ImageView[3];
+    private final View[] buttons = new View[2];
+    private final ImageView[] icons = new ImageView[2];
     private OnNavigateListener listener;
 
     public WdNavbar(Context context) {
@@ -35,10 +34,8 @@ public class WdNavbar extends LinearLayout {
         setOrientation(HORIZONTAL);
         LayoutInflater.from(context).inflate(R.layout.wd_navbar, this, true);
         buttons[LIST] = findViewById(R.id.nav_list);
-        buttons[ADD] = findViewById(R.id.nav_add);
         buttons[SETTINGS] = findViewById(R.id.nav_settings);
         icons[LIST] = findViewById(R.id.nav_list_icon);
-        icons[ADD] = findViewById(R.id.nav_add_icon);
         icons[SETTINGS] = findViewById(R.id.nav_settings_icon);
         for (int i = 0; i < buttons.length; i++) {
             final int page = i;

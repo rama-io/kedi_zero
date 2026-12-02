@@ -1,59 +1,69 @@
 package com.rama.kedi_zero.pages;
 
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
+import android.app.Dialog;
+import android.view.WindowManager;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import com.rama.kedi_zero.R;
 import com.rama.kedi_zero.activities.Main;
 import com.rama.kedi_zero.data.AppStore;
-import com.rama.kedi_zero.data.SourceUrl;
 import com.rama.kedi_zero.data.Sources;
+import com.rama.kedi_zero.helpers.DialogHelper;
 import com.rama.kedi_zero.helpers.Haptics;
 import com.rama.kedi_zero.helpers.Tasks;
 import com.rama.kedi_zero.managers.FontManager;
 import com.rama.kedi_zero.objects.AppEntry;
 import com.rama.kedi_zero.objects.Release;
-import com.rama.kedi_zero.widgets.WdNavbar;
+import com.rama.kedi_zero.widgets.WdTextbox;
 
 import java.util.List;
 
 /** Add an app from one repository link. The source is picked from the link and checked before saving. */
-public final class AddPage {
+public final class AddAppDialog {
     private final Main main;
-    private final View root;
-    private final EditText urlField;
-    private final TextView status;
-    private final Button addButton;
+    private final Runnable onAdded;
+    private Dialog dialog;
+    private WdTextbox urlField;
+    private TextView status;
     private boolean busy;
 
-    public AddPage(Main main, ViewGroup parent) {
+    private AddAppDialog(Main main, Runnable onAdded) {
         this.main = main;
-        root = LayoutInflater.from(main).inflate(R.layout.page_add, parent, false);
-        parent.addView(root);
-        urlField = root.findViewById(R.id.add_url);
-        status = root.findViewById(R.id.add_status);
-        addButton = root.findViewById(R.id.add_button);
-        addButton.setOnClickListener(Haptics.onClick(v -> submit()));
+        this.onAdded = onAdded;
     }
 
-    public View view() {
-        return root;
+    /** Opens the dialog. onAdded runs on the main thread after the app was saved. */
+    public static void show(Main main, Runnable onAdded) {
+        new AddAppDialog(main, onAdded).open();
+    }
+
+    private void open() {
+        dialog = DialogHelper.show(main, R.layout.dialog_add_app, (view, d) -> {
+            urlField = view.findViewById(R.id.add_url);
+            status = view.findViewById(R.id.add_status);
+            // The disk next to the field adds the app too, same as the button.
+            urlField.setOnSaveListener(value -> submit());
+            if (d.getWindow() != null) {
+                d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
+                        | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            }
+        });
     }
 
     private void showError(String message) {
-        status.setText(FontManager.sanitizeForFont(message));
-        status.setVisibility(View.VISIBLE);
-        main.retheme();
+        if (dialog.isShowing()) {
+            status.setText(FontManager.sanitizeForFont(message));
+            status.setVisibility(android.view.View.VISIBLE);
+        } else {
+            Toast.makeText(main, FontManager.sanitizeForFont(message), Toast.LENGTH_LONG).show();
+        }
     }
 
     private void submit() {
         if (busy) return;
-        final AppEntry entry = AppEntry.create(urlField.getText().toString());
+        final AppEntry entry = AppEntry.create(urlField.getText());
         if (entry == null) {
             showError(main.getString(R.string.err_invalid_repo));
             return;
@@ -62,11 +72,9 @@ public final class AddPage {
             showError(main.getString(R.string.err_duplicate));
             return;
         }
-        status.setVisibility(View.GONE);
+        status.setVisibility(android.view.View.GONE);
 
         busy = true;
-        addButton.setEnabled(false);
-        addButton.setText(R.string.btn_adding);
         Tasks.io(() -> {
             List<Release> releases = null;
             String error = null;
@@ -81,8 +89,6 @@ public final class AddPage {
             Tasks.main(() -> {
                 busy = false;
                 if (!main.alive()) return;
-                addButton.setEnabled(true);
-                addButton.setText(R.string.btn_add_app);
                 if (failure != null) {
                     showError(failure);
                     return;
@@ -90,9 +96,9 @@ public final class AddPage {
                 entry.latestTag = found.get(0).tag;
                 entry.checkedAt = System.currentTimeMillis();
                 AppStore.get(main).add(entry);
-                urlField.setText("");
+                if (dialog.isShowing()) dialog.dismiss();
                 Toast.makeText(main, R.string.toast_app_added, Toast.LENGTH_SHORT).show();
-                main.show(WdNavbar.LIST);
+                onAdded.run();
             });
         });
     }

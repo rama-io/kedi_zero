@@ -26,6 +26,8 @@
     <string name="btn_adding">CHECKING SOURCE...</string>
     <string name="btn_check_updates">CHECK FOR UPDATES</string>
     <string name="btn_checking">CHECKING...</string>
+    <string name="hint_pull_release">Release to check for updates</string>
+    <string name="label_checking_updates">Checking for updates...</string>
     <string name="btn_check_versions">CHECK VERSIONS</string>
     <string name="btn_remove">REMOVE</string>
     <string name="btn_switch">SWITCH</string>
@@ -39,7 +41,7 @@
     <string name="hint_repo_url">https://github.com/owner/repo</string>
     <string name="label_app_zoom">App Zoom (%)</string>
 
-    <string name="label_empty_list">Nothing tracked yet. Use the + tab to add an app.</string>
+    <string name="label_empty_list">Nothing tracked yet. Use ADD APP below.</string>
     <string name="label_no_versions">No versions with an apk were found.</string>
     <string name="label_loading">Loading versions...</string>
     <string name="label_installed">INSTALLED</string>

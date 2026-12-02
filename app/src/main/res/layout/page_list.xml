@@ -9,7 +9,14 @@
 
     <View style="@style/SeparatorListVertical" />
 
+    <TextView
+        android:id="@+id/list_hint"
+        style="@style/Text_Center"
+        android:tag="accent"
+        android:visibility="gone" />
+
     <ScrollView
+        android:id="@+id/list_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -37,7 +44,7 @@
     <View style="@style/Separator" />
 
     <Button
-        android:id="@+id/check_updates_button"
+        android:id="@+id/add_app_button"
         style="@style/BTN"
-        android:text="@string/btn_check_updates" />
+        android:text="@string/btn_add_app" />
 </LinearLayout>
