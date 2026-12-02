@@ -14,6 +14,7 @@
         android:layout_height="match_parent">
 
         <ImageView
+            android:id="@+id/release_icon"
             style="@style/Icon32"
             android:importantForAccessibility="no"
             android:src="@drawable/px_android"
@@ -42,6 +43,21 @@
             android:id="@+id/release_date"
             style="@style/Text"
             android:textSize="@dimen/small" />
+
+        <FrameLayout
+            android:id="@+id/progress_track"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="@dimen/space_between_elements"
+            android:background="@color/surface_0"
+            android:visibility="gone">
+
+            <View
+                android:id="@+id/progress_fill"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:background="@color/accent" />
+        </FrameLayout>
     </LinearLayout>
 
     <LinearLayout

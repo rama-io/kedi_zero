@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Keep visible text inside the characters the pixel font has: plain ASCII, no curly quotes or dashes. -->
     <string name="app_name">Kedi Zero</string>
-    <string name="app_desc">Install and switch app versions straight from their source</string>
+    <string name="app_desc">Manage app versions straight from their source</string>
     <string name="app_version">%1$s v%2$d</string>
     <string name="app_claims_ads_desc">No Ads</string>
     <string name="app_claims_trackers_desc">No Tracking</string>

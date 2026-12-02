@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -52,6 +53,9 @@ public class AppDetail extends BaseActivity {
     private List<Release> releases = new ArrayList<>();
     private boolean loading;
     private boolean downloading;
+    private static final float ICON_IDLE_ALPHA = 0.4f;
+    private String activeTag, activeFile;
+    private int activePercent;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -207,19 +211,30 @@ public class AppDetail extends BaseActivity {
                 FontManager.apply(row, FontManager.getJersey25(this));
                 ((TextView) row.findViewById(R.id.release_tag)).setText(FontManager.sanitizeForFont(rel.tag));
                 ((TextView) row.findViewById(R.id.release_file)).setText(FontManager.sanitizeForFont(asset.name));
-                ((TextView) row.findViewById(R.id.release_ext)).setText(FontManager.sanitizeForFont(asset.ext()));
-                String info = describe(rel, asset);
-                TextView infoView = row.findViewById(R.id.release_info);
-                if (info.isEmpty()) {
-                    infoView.setVisibility(View.GONE);
+                TextView dateView = row.findViewById(R.id.release_date);
+                String date = releaseDate(rel);
+                if (date.isEmpty()) {
+                    dateView.setVisibility(View.GONE);
                 } else {
-                    infoView.setText(FontManager.sanitizeForFont(info));
+                    dateView.setText(FontManager.sanitizeForFont(date));
+                }
+                TextView sizeView = row.findViewById(R.id.file_size);
+                if (asset.size > 0) {
+                    sizeView.setText(FontManager.sanitizeForFont(FileSizes.format(asset.size)));
+                } else {
+                    sizeView.setVisibility(View.GONE);
                 }
                 // When we know which file we installed, only that file is marked; otherwise every file of the tag.
                 boolean marked = installedName != null && (fileKnown
                         ? Versions.same(entry.installedTag, rel.tag) && entry.installedFile.equals(asset.name)
                         : Versions.same(installedName, rel.tag));
-                row.findViewById(R.id.release_installed).setVisibility(marked ? View.VISIBLE : View.GONE);
+                row.findViewById(R.id.release_icon).setAlpha(marked ? 1f : ICON_IDLE_ALPHA);
+                if (rel.tag.equals(activeTag) && asset.name.equals(activeFile)) {
+                    final View track = row.findViewById(R.id.progress_track);
+                    final View fill = row.findViewById(R.id.progress_fill);
+                    track.setVisibility(View.VISIBLE);
+                    track.post(() -> setFill(track, fill, activePercent));
+                }
                 row.setOnClickListener(Haptics.onClick(v -> confirmSwitch(rel, asset)));
                 ZoomManager.apply(this, row);
                 versions.addView(row);
@@ -228,17 +243,43 @@ public class AppDetail extends BaseActivity {
         ThemeManager.applyTheme(this, root);
     }
 
-    private String describe(Release rel, Release.Asset asset) {
-        List<String> parts = new ArrayList<>();
-        if (!rel.date.isEmpty()) parts.add(rel.date);
-        if (rel.prerelease) parts.add(getString(R.string.label_prerelease));
-        if (asset.size > 0) parts.add(FileSizes.format(asset.size));
-        StringBuilder sb = new StringBuilder();
-        for (String part : parts) {
-            if (sb.length() > 0) sb.append(" - ");
-            sb.append(part);
+    /** Release date only; pre-releases keep a short marker since there is no other place for it. */
+    private String releaseDate(Release rel) {
+        String date = rel.date == null ? "" : rel.date;
+        if (rel.prerelease) {
+            String mark = getString(R.string.label_prerelease);
+            date = date.isEmpty() ? mark : date + " - " + mark;
         }
-        return sb.toString();
+        return date;
+    }
+
+    // ---- per-row progress -------------------------------------------------------------------
+
+    private void setFill(View track, View fill, int percent) {
+        ViewGroup.LayoutParams lp = fill.getLayoutParams();
+        lp.width = track.getWidth() * Math.max(0, Math.min(100, percent)) / 100;
+        fill.setLayoutParams(lp);
+    }
+
+    /** Finds the row of the file being downloaded in the current list, if it is on screen. */
+    private void showProgress(String tag, String file, int percent) {
+        activeTag = tag;
+        activeFile = file;
+        activePercent = percent;
+        for (int i = 0; i < versions.getChildCount(); i++) {
+            View row = versions.getChildAt(i);
+            TextView t = row.findViewById(R.id.release_tag);
+            TextView f = row.findViewById(R.id.release_file);
+            View track = row.findViewById(R.id.progress_track);
+            boolean mine = tag != null && t.getText().toString().equals(FontManager.sanitizeForFont(tag))
+                    && f.getText().toString().equals(FontManager.sanitizeForFont(file));
+            if (mine) {
+                track.setVisibility(View.VISIBLE);
+                setFill(track, row.findViewById(R.id.progress_fill), percent);
+            } else {
+                track.setVisibility(View.GONE);
+            }
+        }
     }
 
     // ---- switching version ------------------------------------------------------------------
@@ -269,13 +310,13 @@ public class AppDetail extends BaseActivity {
 
     private void download(final Release rel, final Release.Asset asset) {
         downloading = true;
-        setStatus(getString(R.string.status_downloading, 0));
+        showProgress(rel.tag, asset.name, 0);
         Tasks.io(() -> {
             File file = null;
             String error = null;
             try {
                 file = Installer.download(this, asset, percent -> Tasks.main(() -> {
-                    if (alive() && downloading) setStatus(getString(R.string.status_downloading, percent));
+                    if (alive() && downloading) showProgress(rel.tag, asset.name, percent);
                 }));
             } catch (IOException e) {
                 error = getString(R.string.err_download);
@@ -284,7 +325,10 @@ public class AppDetail extends BaseActivity {
             final String failure = error;
             Tasks.main(() -> {
                 downloading = false;
+                activeTag = null;
+                activeFile = null;
                 if (!alive()) return;
+                showProgress(null, null, 0);
                 if (failure != null || apk == null) {
                     setStatus(failure);
                     return;
