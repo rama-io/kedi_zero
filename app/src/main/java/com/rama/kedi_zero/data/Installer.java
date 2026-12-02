@@ -18,7 +18,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 
 /** Downloads an apk and hands it to the system installer. */
 public final class Installer {
@@ -45,7 +44,7 @@ public final class Installer {
 
         HttpURLConnection c = null;
         try {
-            c = (HttpURLConnection) new URL(asset.url).openConnection();
+            c = Http.open(asset.url);
             c.setConnectTimeout(15000);
             c.setReadTimeout(30000);
             c.setRequestProperty("User-Agent", "kedi_zero");

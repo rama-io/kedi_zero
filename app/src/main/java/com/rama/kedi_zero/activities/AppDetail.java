@@ -109,6 +109,10 @@ public class AppDetail extends BaseActivity {
         return !isFinishing() && !isDestroyed();
     }
 
+    private void toast(String text) {
+        Toast.makeText(this, FontManager.sanitizeForFont(text), Toast.LENGTH_LONG).show();
+    }
+
     private void setStatus(String text) {
         if (text == null || text.isEmpty()) {
             status.setVisibility(View.GONE);
@@ -319,7 +323,12 @@ public class AppDetail extends BaseActivity {
                     if (alive() && downloading) showProgress(rel.tag, asset.name, percent);
                 }));
             } catch (IOException e) {
-                error = getString(R.string.err_download);
+                String reason = e instanceof javax.net.ssl.SSLException
+                        ? getString(R.string.err_download_tls)
+                        : e.getMessage();
+                error = reason == null || reason.isEmpty()
+                        ? getString(R.string.err_download)
+                        : getString(R.string.err_download_reason, reason);
             }
             final File apk = file;
             final String failure = error;
@@ -330,7 +339,7 @@ public class AppDetail extends BaseActivity {
                 if (!alive()) return;
                 showProgress(null, null, 0);
                 if (failure != null || apk == null) {
-                    setStatus(failure);
+                    toast(failure != null ? failure : getString(R.string.err_download));
                     return;
                 }
                 setStatus(null);
@@ -342,7 +351,7 @@ public class AppDetail extends BaseActivity {
     private void afterDownload(final Release rel, final Release.Asset asset, final File apk) {
         PackageInfo info = Installer.archiveInfo(this, apk);
         if (info == null || info.packageName == null) {
-            setStatus(getString(R.string.err_invalid_apk));
+            toast(getString(R.string.err_invalid_apk));
             return;
         }
         final String apkPkg = info.packageName;
@@ -378,7 +387,7 @@ public class AppDetail extends BaseActivity {
             Installer.install(this, apk, entry.id, rel.tag, asset.name);
             Toast.makeText(this, R.string.toast_install_waiting, Toast.LENGTH_SHORT).show();
         } catch (IOException | RuntimeException e) {
-            setStatus(getString(R.string.err_install_start));
+            toast(getString(R.string.err_install_start));
         }
     }
 

@@ -11,7 +11,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -178,7 +177,7 @@ public final class Sources {
     private static String get(String api, String accept) throws SourceException {
         HttpURLConnection c = null;
         try {
-            c = (HttpURLConnection) new URL(api).openConnection();
+            c = Http.open(api);
             c.setConnectTimeout(15000);
             c.setReadTimeout(20000);
             c.setRequestProperty("Accept", accept);
