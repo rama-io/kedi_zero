@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Mako" parent="@android:style/Theme.Black.NoTitleBar">
+    <style name="Theme.Kedi" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@color/base</item>
         <item name="android:textColor">@color/text</item>
     </style>
@@ -135,5 +135,15 @@
     <style name="SeparatorListVertical">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">@dimen/space_between_elements</item>
+    </style>
+
+    <style name="NavBtn">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:background">@color/surface_0</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
     </style>
 </resources>

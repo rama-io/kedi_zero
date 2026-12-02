@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <FrameLayout
+        android:id="@+id/nav_list"
+        style="@style/NavBtn">
+
+        <ImageView
+            android:id="@+id/nav_list_icon"
+            style="@style/Icon24"
+            android:contentDescription="@string/alt_nav_list"
+            android:src="@drawable/px_bullet_list" />
+    </FrameLayout>
+
+    <View style="@style/SeparatorListHorizontalSmall" />
+
+    <FrameLayout
+        android:id="@+id/nav_add"
+        style="@style/NavBtn">
+
+        <ImageView
+            android:id="@+id/nav_add_icon"
+            style="@style/Icon24"
+            android:contentDescription="@string/alt_nav_add"
+            android:src="@drawable/px_plus" />
+    </FrameLayout>
+
+    <View style="@style/SeparatorListHorizontalSmall" />
+
+    <FrameLayout
+        android:id="@+id/nav_settings"
+        style="@style/NavBtn">
+
+        <ImageView
+            android:id="@+id/nav_settings_icon"
+            style="@style/Icon24"
+            android:contentDescription="@string/alt_nav_settings"
+            android:src="@drawable/px_cog" />
+    </FrameLayout>
+</merge>

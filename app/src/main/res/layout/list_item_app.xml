@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/row"
+    style="@style/HorizontalList_BG2"
+    android:background="@color/crust"
+    android:layout_marginBottom="@dimen/space_between_elements"
+    android:clickable="true"
+    android:focusable="true">
+
+    <FrameLayout
+        android:id="@+id/app_icon_bg"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="@drawable/px_circle"
+        android:tag="accent">
+
+        <TextView
+            android:id="@+id/app_icon_text"
+            style="@style/Text"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:tag="base"
+            android:textSize="@dimen/small" />
+    </FrameLayout>
+
+    <View style="@style/SeparatorListHorizontal" />
+
+    <LinearLayout
+        style="@style/VerticalList"
+        android:layout_width="0dp"
+        android:layout_weight="1">
+
+        <TextView
+            android:id="@+id/app_title"
+            style="@style/Text"
+            android:ellipsize="end"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/app_id"
+            style="@style/Text"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textSize="@dimen/small" />
+    </LinearLayout>
+
+    <LinearLayout
+        style="@style/VerticalList"
+        android:layout_width="wrap_content"
+        android:gravity="end">
+
+        <TextView
+            android:id="@+id/app_version"
+            style="@style/Text"
+            android:textColor="@color/disabled"
+            android:layout_width="wrap_content"
+            android:textSize="@dimen/small" />
+    </LinearLayout>
+</LinearLayout>

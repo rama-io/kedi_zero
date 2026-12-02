@@ -9,70 +9,16 @@
     android:paddingRight="16dp"
     android:paddingBottom="16dp">
 
-    <LinearLayout style="@style/HorizontalList_BG2">
+    <FrameLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
-        <FrameLayout
-            android:id="@+id/icon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:padding="12sp">
+    <View style="@style/SeparatorListVertical" />
 
-            <ImageView
-                android:id="@+id/icon_img"
-                style="@style/Icon32"
-                android:src="@drawable/px_lock_open" />
-        </FrameLayout>
-
-        <LinearLayout
-            style="@style/VerticalList"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1">
-
-            <TextView
-                android:id="@+id/app_title"
-                style="@style/Text"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="App Title" />
-
-            <TextView
-                android:id="@+id/app_id"
-                style="@style/Text"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="com.rama.mk"
-                android:textSize="@dimen/small" />
-
-        </LinearLayout>
-
-        <LinearLayout
-            style="@style/VerticalList"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content">
-
-            <TextView
-                android:id="@+id/app_size"
-                style="@style/Text"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="300kb"
-                android:textSize="@dimen/small" />
-
-            <TextView
-                android:id="@+id/app_version"
-                style="@style/Text"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="v2019.9.1"
-                android:textSize="@dimen/small" />
-
-        </LinearLayout>
-
-    </LinearLayout>
-
+    <com.rama.kedi_zero.widgets.WdNavbar
+        android:id="@+id/navbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 </LinearLayout>

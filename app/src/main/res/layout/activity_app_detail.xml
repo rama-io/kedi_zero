@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    style="@style/VerticalList"
+    android:layout_height="match_parent"
+    android:background="@color/base"
+    android:paddingLeft="16dp"
+    android:paddingTop="16dp"
+    android:paddingRight="16dp"
+    android:paddingBottom="16dp">
+
+    <TextView
+        android:id="@+id/detail_title"
+        style="@style/H2"
+        android:ellipsize="end"
+        android:maxLines="1" />
+
+    <TextView
+        android:id="@+id/detail_pkg"
+        style="@style/Text"
+        android:textSize="@dimen/small" />
+
+    <View style="@style/SeparatorListVertical" />
+
+    <LinearLayout style="@style/VerticalList_BG2">
+
+        <TextView
+            style="@style/Text"
+            android:text="@string/label_source" />
+
+        <View style="@style/SeparatorListVertical" />
+
+        <com.rama.kedi_zero.widgets.WdTextbox
+            android:id="@+id/detail_source"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:inputKind="uri" />
+
+        <View style="@style/SeparatorListVertical" />
+
+        <TextView
+            android:id="@+id/detail_installed"
+            style="@style/Text" />
+
+        <TextView
+            android:id="@+id/detail_latest"
+            style="@style/Text" />
+    </LinearLayout>
+
+    <View style="@style/SeparatorListVertical" />
+
+    <TextView
+        style="@style/H3"
+        android:text="@string/header_versions" />
+
+    <View style="@style/SeparatorListVertical" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@android:color/transparent"
+        android:cacheColorHint="@android:color/transparent"
+        android:fadingEdge="none"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout style="@style/VerticalList">
+
+            <TextView
+                android:id="@+id/detail_empty"
+                style="@style/Text"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/detail_versions"
+                style="@style/VerticalList" />
+        </LinearLayout>
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/detail_status"
+        style="@style/Text"
+        android:tag="accent"
+        android:textSize="@dimen/small"
+        android:visibility="gone" />
+
+    <View style="@style/SeparatorListVertical" />
+
+    <LinearLayout style="@style/HorizontalList">
+
+        <Button
+            android:id="@+id/detail_refresh"
+            style="@style/BTN"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/btn_check_versions" />
+
+        <View style="@style/SeparatorListHorizontal" />
+
+        <Button
+            android:id="@+id/detail_remove"
+            style="@style/BTN_danger"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/btn_remove" />
+    </LinearLayout>
+
+    <View style="@style/SeparatorListVertical" />
+
+    <Button
+        android:id="@+id/go_back"
+        style="@style/BTN"
+        android:text="@string/btn_go_back" />
+</LinearLayout>

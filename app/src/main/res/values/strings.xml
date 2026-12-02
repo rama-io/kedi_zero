@@ -1,56 +1,92 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Mako Zero</string>
-    <string name="app_desc">Launcher that gets out of the way</string>
+    <!-- Keep visible text inside the characters the pixel font has: plain ASCII, no curly quotes or dashes. -->
+    <string name="app_name">Kedi Zero</string>
+    <string name="app_desc">Install and switch app versions straight from their source</string>
     <string name="app_version">%1$s v%2$d</string>
     <string name="app_claims_ads_desc">No Ads</string>
-    <string name="app_claims_offline_desc">Works Completely Offline</string>
     <string name="app_claims_trackers_desc">No Tracking</string>
     <string name="app_claims_min_api">Supports Android 5.0 and Later</string>
 
     <string name="license_gpl3" translatable="false">GPL 3.0</string>
 
+    <string name="header_apps">Apps</string>
+    <string name="header_add">Add App</string>
     <string name="header_settings">Settings</string>
+    <string name="header_data">Data</string>
     <string name="header_system">System</string>
-    <string name="header_groups">Groups</string>
     <string name="header_theme">Theme</string>
     <string name="header_accent">Accent</string>
+    <string name="header_versions">Versions</string>
     <string name="label_accent_random">Random</string>
-    <string name="header_applications">Applications</string>
-    <string name="header_rename_app">Rename Application</string>
-    <string name="header_move_to_group">Move to group</string>
 
     <string name="btn_go_back">GO BACK</string>
-    <string name="btn_set_default_launcher">SET LAUNCHER AS DEFAULT</string>
-    <string name="btn_refresh_launcher">REFRESH LAUNCHER</string>
-    <string name="btn_edit_apps">EDIT APPLICATIONS</string>
-    <string name="btn_add_group">+ ADD GROUP</string>
     <string name="btn_about">ABOUT</string>
-    <string name="btn_reset">RESET</string>
     <string name="btn_cancel">CANCEL</string>
-    <string name="btn_delete_group">DELETE GROUP</string>
+    <string name="btn_add_app">ADD APP</string>
+    <string name="btn_adding">CHECKING SOURCE...</string>
+    <string name="btn_check_updates">CHECK FOR UPDATES</string>
+    <string name="btn_checking">CHECKING...</string>
+    <string name="btn_check_versions">CHECK VERSIONS</string>
+    <string name="btn_remove">REMOVE</string>
+    <string name="btn_switch">SWITCH</string>
+    <string name="btn_uninstall">UNINSTALL</string>
+    <string name="btn_use_package">USE IT</string>
+    <string name="btn_export">EXPORT DATA</string>
+    <string name="btn_import">IMPORT DATA</string>
 
-    <string name="label_prevent_screen_rotation">Prevent screen rotation</string>
-    <string name="label_app_zoom">App Zoom</string>
-    <string name="label_collapse_groups">Collapse groups when returning home</string>
-    <string name="label_auto_collapse">Auto-collapse other groups</string>
-    <string name="label_show_api_levels">Show min/target API levels</string>
-    <string name="label_show_apps_size">Show applications size</string>
-    <string name="label_show_profile">Show profile indicator</string>
-    <string name="label_delete_group_confirm">Are you sure you want to delete this group?</string>
-    <string name="label_delete_group_target">Your apps will go to the following group:</string>
+    <string name="label_source">Source</string>
+    <string name="label_repo_url">Repository URL</string>
+    <string name="hint_repo_url">https://github.com/owner/repo</string>
+    <string name="label_app_zoom">App Zoom (%)</string>
 
-    <string name="label_zoom_unit" translatable="false">%</string>
-    <string name="label_api_separator" translatable="false">-</string>
+    <string name="label_empty_list">Nothing tracked yet. Use the + tab to add an app.</string>
+    <string name="label_no_versions">No versions with an apk were found.</string>
+    <string name="label_loading">Loading versions...</string>
+    <string name="label_installed">INSTALLED</string>
+    <string name="label_version_not_installed">not installed</string>
+    <string name="label_version_unknown">unknown</string>
+    <string name="label_latest">latest %1$s</string>
+    <string name="label_detail_installed">Installed: %1$s</string>
+    <string name="label_detail_latest">Latest: %1$s</string>
+    <string name="label_prerelease">pre-release</string>
     <string name="label_collapse_indicator" translatable="false">[-]</string>
     <string name="label_expand_indicator" translatable="false">[+]</string>
 
-    <string name="toast_unable_to_launch_app">Unable to open app</string>
-    <string name="toast_group_label_updated">Group renamed</string>
-    <string name="toast_select_target_group">Select a group to move apps into</string>
-    <string name="toast_apps_removed">Removed %1$d from list</string>
-    <string name="toast_unable_open_settings">Unable to open settings</string>
+    <string name="status_downloading">Downloading... %1$d%%</string>
 
-    <string name="multi_select_count">%1$d selected</string>
-    <string name="new_group_header">New Group</string>
+    <string name="dialog_switch_title">Switch to %1$s?</string>
+    <string name="dialog_switch_message">%1$s will be downloaded and handed to the Android installer.</string>
+    <string name="dialog_remove_title">Remove %1$s?</string>
+    <string name="dialog_remove_message">It is only removed from this list. The installed app stays on your phone.</string>
+    <string name="dialog_downgrade_title">Downgrade blocked</string>
+    <string name="dialog_downgrade_message">Android will not install an older version over a newer one. Uninstall %1$s first (its data is lost), then pick the version again.</string>
+    <string name="dialog_package_title">Different package</string>
+    <string name="dialog_package_message">This apk is %2$s but %1$s was expected. Use %2$s from now on?</string>
+
+    <string name="err_invalid_repo">Not a supported link. Use a GitHub, GitLab, Codeberg or F-Droid page.</string>
+    <string name="err_duplicate">This source is already in the list</string>
+    <string name="err_no_releases">No version with an apk file was found</string>
+    <string name="err_download">Download failed</string>
+    <string name="err_invalid_apk">The downloaded file is not a valid apk</string>
+    <string name="err_install_start">Could not start the install</string>
+    <string name="err_bad_backup">This is not a kedi_zero backup file</string>
+    <string name="err_file_access">Could not read or write that file</string>
+    <string name="err_no_file_picker">No file picker available</string>
+
+    <string name="toast_install_waiting">Confirm the install in the Android dialog</string>
+    <string name="toast_install_done">Installed</string>
+    <string name="toast_install_cancelled">Install cancelled</string>
+    <string name="toast_install_failed">Install failed: %1$s</string>
+    <string name="toast_allow_installs">Allow installs from this app, then try again</string>
+    <string name="toast_source_saved">Source updated</string>
+    <string name="toast_checked">Checked %1$d, failed %2$d</string>
+    <string name="toast_export_done">Data exported</string>
+    <string name="toast_import_done">Imported: %1$d new, %2$d replaced, %3$d skipped</string>
+    <string name="toast_app_added">App added</string>
+
+    <string name="alt_nav_list">Apps</string>
+    <string name="alt_nav_add">Add app</string>
+    <string name="alt_nav_settings">Settings</string>
+    <string name="alt_save">Save</string>
 </resources>

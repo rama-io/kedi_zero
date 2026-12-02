@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 
 def current_year = 2026
-def app_name = "mako"
+def app_name = "kedi"
 
 android {
     namespace "com.rama.${app_name}_zero"

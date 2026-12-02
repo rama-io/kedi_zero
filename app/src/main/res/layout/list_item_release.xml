@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/row"
+    style="@style/HorizontalList_BG2"
+    android:background="@color/crust"
+    android:layout_marginBottom="@dimen/space_between_elements"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        style="@style/VerticalList"
+        android:layout_width="0dp"
+        android:layout_weight="1">
+
+        <TextView
+            android:id="@+id/release_tag"
+            style="@style/Text"
+            android:ellipsize="end"
+            android:maxLines="1" />
+
+        <!-- The file name is shown in full so variants (fdroid, signer, regular) can be told apart. -->
+        <TextView
+            android:id="@+id/release_file"
+            style="@style/Text"
+            android:textSize="@dimen/small" />
+
+        <TextView
+            android:id="@+id/release_info"
+            style="@style/Text"
+            android:textSize="@dimen/small" />
+    </LinearLayout>
+
+    <LinearLayout
+        style="@style/VerticalList"
+        android:layout_width="wrap_content"
+        android:gravity="end">
+
+        <TextView
+            android:id="@+id/release_ext"
+            style="@style/Text"
+            android:layout_width="wrap_content"
+            android:tag="accent" />
+
+        <TextView
+            android:id="@+id/release_installed"
+            style="@style/Text"
+            android:layout_width="wrap_content"
+            android:tag="success"
+            android:text="@string/label_installed"
+            android:textSize="@dimen/small"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>
