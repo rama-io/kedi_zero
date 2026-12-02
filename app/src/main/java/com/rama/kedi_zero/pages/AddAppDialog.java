@@ -2,7 +2,6 @@ package com.rama.kedi_zero.pages;
 
 import android.app.Dialog;
 import android.view.WindowManager;
-import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -11,7 +10,6 @@ import com.rama.kedi_zero.activities.Main;
 import com.rama.kedi_zero.data.AppStore;
 import com.rama.kedi_zero.data.Sources;
 import com.rama.kedi_zero.helpers.DialogHelper;
-import com.rama.kedi_zero.helpers.Haptics;
 import com.rama.kedi_zero.helpers.Tasks;
 import com.rama.kedi_zero.managers.FontManager;
 import com.rama.kedi_zero.objects.AppEntry;
@@ -20,7 +18,6 @@ import com.rama.kedi_zero.widgets.WdTextbox;
 
 import java.util.List;
 
-/** Add an app from one repository link. The source is picked from the link and checked before saving. */
 public final class AddAppDialog {
     private final Main main;
     private final Runnable onAdded;
@@ -43,7 +40,6 @@ public final class AddAppDialog {
         dialog = DialogHelper.show(main, R.layout.dialog_add_app, (view, d) -> {
             urlField = view.findViewById(R.id.add_url);
             status = view.findViewById(R.id.add_status);
-            // The disk next to the field adds the app too, same as the button.
             urlField.setOnSaveListener(value -> submit());
             if (d.getWindow() != null) {
                 d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
@@ -80,7 +76,6 @@ public final class AddAppDialog {
             String error = null;
             try {
                 releases = Sources.fetchReleases(entry.url, 15);
-                if (releases.isEmpty()) error = main.getString(R.string.err_no_releases);
             } catch (Sources.SourceException e) {
                 error = e.getMessage();
             }
@@ -93,7 +88,8 @@ public final class AddAppDialog {
                     showError(failure);
                     return;
                 }
-                entry.latestTag = found.get(0).tag;
+                // A source with no apks is still saved; the versions page will show that it is empty.
+                if (!found.isEmpty()) entry.latestTag = found.get(0).tag;
                 entry.checkedAt = System.currentTimeMillis();
                 AppStore.get(main).add(entry);
                 if (dialog.isShowing()) dialog.dismiss();
