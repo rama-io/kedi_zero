@@ -7,6 +7,21 @@
     android:clickable="true"
     android:focusable="true">
 
+    <FrameLayout
+        android:id="@+id/icon_container"
+        android:layout_width="wrap_content"
+        android:paddingBottom="@dimen/space_between_elements"
+        android:layout_height="match_parent">
+
+        <ImageView
+            style="@style/Icon32"
+            android:importantForAccessibility="no"
+            android:src="@drawable/px_android"
+            android:tag="accent" />
+    </FrameLayout>
+
+    <View style="@style/SeparatorListHorizontal" />
+
     <LinearLayout
         style="@style/VerticalList"
         android:layout_width="0dp"
@@ -18,14 +33,13 @@
             android:ellipsize="end"
             android:maxLines="1" />
 
-        <!-- The file name is shown in full so variants (fdroid, signer, regular) can be told apart. -->
         <TextView
             android:id="@+id/release_file"
             style="@style/Text"
             android:textSize="@dimen/small" />
 
         <TextView
-            android:id="@+id/release_info"
+            android:id="@+id/release_date"
             style="@style/Text"
             android:textSize="@dimen/small" />
     </LinearLayout>
@@ -36,18 +50,9 @@
         android:gravity="end">
 
         <TextView
-            android:id="@+id/release_ext"
+            android:id="@+id/file_size"
             style="@style/Text"
             android:layout_width="wrap_content"
-            android:tag="accent" />
-
-        <TextView
-            android:id="@+id/release_installed"
-            style="@style/Text"
-            android:layout_width="wrap_content"
-            android:tag="success"
-            android:text="@string/label_installed"
-            android:textSize="@dimen/small"
-            android:visibility="gone" />
+            android:textSize="@dimen/small" />
     </LinearLayout>
 </LinearLayout>

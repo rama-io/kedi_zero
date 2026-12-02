@@ -64,7 +64,7 @@
     <string name="dialog_package_title">Different package</string>
     <string name="dialog_package_message">This apk is %2$s but %1$s was expected. Use %2$s from now on?</string>
 
-    <string name="err_invalid_repo">Not a supported link. Use a GitHub, GitLab, Codeberg or F-Droid page.</string>
+    <string name="err_invalid_repo">Not a supported link.</string>
     <string name="err_duplicate">This source is already in the list</string>
     <string name="err_no_releases">No version with an apk file was found</string>
     <string name="err_download">Download failed</string>

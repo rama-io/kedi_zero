@@ -34,7 +34,7 @@
         </LinearLayout>
     </ScrollView>
 
-    <View style="@style/SeparatorListVertical" />
+    <View style="@style/Separator" />
 
     <Button
         android:id="@+id/check_updates_button"
