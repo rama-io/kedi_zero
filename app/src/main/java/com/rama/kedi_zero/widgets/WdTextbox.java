@@ -7,7 +7,6 @@ import android.text.InputFilter;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.util.AttributeSet;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
@@ -15,15 +14,11 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import com.rama.kedi_zero.R;
 import com.rama.kedi_zero.helpers.Haptics;
 
-/**
- * A text field with a save disk next to it. Nothing is saved while typing or when the field loses
- * focus: the value only goes out when the disk is clicked. The disk is dimmed while the text is the
- * same as the last saved value.
- */
 public class WdTextbox extends LinearLayout {
     public interface OnSaveListener {
         void onSave(String value);
@@ -42,17 +37,18 @@ public class WdTextbox extends LinearLayout {
 
     public WdTextbox(Context context, AttributeSet attrs) {
         super(context, attrs);
-        setOrientation(HORIZONTAL);
-        setGravity(Gravity.CENTER_VERTICAL);
+        setOrientation(VERTICAL);
         LayoutInflater.from(context).inflate(R.layout.wd_textbox, this, true);
         edit = findViewById(R.id.textbox_edit);
         saveIcon = findViewById(R.id.textbox_save_icon);
-        // Ids repeat when several boxes share a screen, so do not let the system restore by id.
+        TextView labelView = findViewById(R.id.label);
+        String label = null;
         edit.setSaveEnabled(false);
 
         if (attrs != null) {
             TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.WdTextbox);
             try {
+                label = a.getString(R.styleable.WdTextbox_label);
                 String hint = a.getString(R.styleable.WdTextbox_hint);
                 if (hint != null) edit.setHint(hint);
                 switch (a.getInt(R.styleable.WdTextbox_inputKind, 0)) {
@@ -71,8 +67,13 @@ public class WdTextbox extends LinearLayout {
                 a.recycle();
             }
         }
+        if (label != null) {
+            labelView.setText(label);
+        } else {
+            labelView.setVisibility(View.GONE);
+            findViewById(R.id.label_separator).setVisibility(View.GONE);
+        }
         edit.setImeOptions(EditorInfo.IME_ACTION_DONE);
-        // Done only closes the keyboard. Saving is the disk's job.
         edit.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) hideKeyboard();
             return false;
@@ -95,7 +96,6 @@ public class WdTextbox extends LinearLayout {
             hideKeyboard();
             edit.clearFocus();
             if (listener != null) listener.onSave(getText());
-            // The listener may normalize the text through setText; either way what is shown now is saved.
             saved = getText();
             updateDirty();
         }));
@@ -110,7 +110,6 @@ public class WdTextbox extends LinearLayout {
         return edit.getText().toString();
     }
 
-    /** Sets the text and treats it as the saved value. */
     public void setText(String text) {
         saved = text == null ? "" : text;
         edit.setText(saved);

@@ -10,6 +10,7 @@
     </declare-styleable>
 
     <declare-styleable name="WdTextbox">
+        <attr name="label" format="string" />
         <attr name="hint" format="string" />
         <attr name="inputKind" format="enum">
             <enum name="text" value="0" />

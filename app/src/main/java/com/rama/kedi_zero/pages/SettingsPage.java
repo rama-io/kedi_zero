@@ -34,7 +34,6 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/** Data import/export, zoom and theme. */
 public final class SettingsPage {
     private static final int MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
@@ -58,8 +57,6 @@ public final class SettingsPage {
     public View view() {
         return root;
     }
-
-    // ---- data -------------------------------------------------------------------------------
 
     private void setupData() {
         root.findViewById(R.id.export_button).setOnClickListener(Haptics.onClick(v -> startExport()));
@@ -91,7 +88,6 @@ public final class SettingsPage {
         }
     }
 
-    /** Forwarded from Main.onActivityResult. */
     public void onResult(int request, int result, Intent data) {
         if (result != Activity.RESULT_OK || data == null || data.getData() == null) return;
         final Uri uri = data.getData();
@@ -143,7 +139,6 @@ public final class SettingsPage {
                     return;
                 }
                 Toast.makeText(main, main.getString(R.string.toast_import_done, done.added, done.replaced, done.skipped), Toast.LENGTH_LONG).show();
-                // Theme, zoom and the radio buttons all read the stored settings, so rebuild the screen.
                 main.recreate();
             });
         });
@@ -163,11 +158,8 @@ public final class SettingsPage {
         }
     }
 
-    // ---- zoom -------------------------------------------------------------------------------
-
     private void setupZoom() {
         zoom.setText(String.valueOf(ZoomManager.getPercent(main)));
-        // Saved only when the disk is clicked, never while typing or on focus loss.
         zoom.setOnSaveListener(value -> {
             int percent;
             try {

@@ -10,21 +10,13 @@
 
     <View style="@style/SeparatorListVertical" />
 
-    <LinearLayout style="@style/VerticalList_BG2">
-
-        <TextView
-            style="@style/Text"
-            android:text="@string/label_repo_url" />
-
-        <View style="@style/SeparatorListVertical" />
-
-        <com.rama.kedi_zero.widgets.WdTextbox
-            android:id="@+id/add_url"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:hint="@string/hint_repo_url"
-            app:inputKind="uri" />
-    </LinearLayout>
+    <com.rama.kedi_zero.widgets.WdTextbox
+        android:id="@+id/add_url"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:hint="@string/hint_repo_url"
+        app:inputKind="uri"
+        app:label="@string/label_repo_url" />
 
     <View style="@style/SeparatorListVertical" />
 

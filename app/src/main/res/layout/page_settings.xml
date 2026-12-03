@@ -30,21 +30,13 @@
                 app:header="@string/header_system"
                 app:key="settings:section:system">
 
-                <LinearLayout style="@style/VerticalList_BG2">
-
-                    <TextView
-                        style="@style/Text"
-                        android:text="@string/label_app_zoom" />
-
-                    <View style="@style/SeparatorListVertical" />
-
-                    <com.rama.kedi_zero.widgets.WdTextbox
-                        android:id="@+id/zoom"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:inputKind="number"
-                        app:maxChars="3" />
-                </LinearLayout>
+                <com.rama.kedi_zero.widgets.WdTextbox
+                    android:id="@+id/zoom"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:inputKind="number"
+                    app:label="@string/label_app_zoom"
+                    app:maxChars="3" />
             </com.rama.kedi_zero.widgets.WdCollapsibleSection>
 
             <View style="@style/SeparatorListVertical" />

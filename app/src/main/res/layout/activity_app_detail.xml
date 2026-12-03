@@ -23,21 +23,16 @@
 
     <View style="@style/SeparatorListVertical" />
 
+    <com.rama.kedi_zero.widgets.WdTextbox
+        android:id="@+id/detail_source"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:inputKind="uri"
+        app:label="@string/label_source" />
+
+    <View style="@style/SeparatorListVertical" />
+
     <LinearLayout style="@style/VerticalList_BG2">
-
-        <TextView
-            style="@style/Text"
-            android:text="@string/label_source" />
-
-        <View style="@style/SeparatorListVertical" />
-
-        <com.rama.kedi_zero.widgets.WdTextbox
-            android:id="@+id/detail_source"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:inputKind="uri" />
-
-        <View style="@style/SeparatorListVertical" />
 
         <TextView
             android:id="@+id/detail_installed"
