@@ -4,12 +4,6 @@
     android:layout_height="match_parent">
 
     <TextView
-        style="@style/H2"
-        android:text="@string/header_apps" />
-
-    <View style="@style/SeparatorListVertical" />
-
-    <TextView
         android:id="@+id/list_hint"
         style="@style/Text_Center"
         android:tag="accent"
