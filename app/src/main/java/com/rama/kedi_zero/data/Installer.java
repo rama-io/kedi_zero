@@ -103,6 +103,13 @@ public final class Installer {
         return info.versionName != null ? info.versionName : String.valueOf(versionCode(info));
     }
 
+    /** Size in bytes of the installed base apk, or 0 when the app is not installed or the file cannot be read. */
+    public static long installedSize(Context context, AppEntry entry) {
+        PackageInfo info = installed(context, entry.pkg);
+        if (info == null || info.applicationInfo == null || info.applicationInfo.sourceDir == null) return 0;
+        return new File(info.applicationInfo.sourceDir).length();
+    }
+
     /** Streams the apk into a package installer session. The system then asks the user to confirm. */
     public static void install(Context context, File apk, String entryId, String tag, String fileName) throws IOException {
         PackageInstaller installer = context.getPackageManager().getPackageInstaller();

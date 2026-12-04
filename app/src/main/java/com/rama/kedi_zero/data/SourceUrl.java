@@ -147,13 +147,13 @@ public final class SourceUrl {
         return p == null ? null : p.url;
     }
 
-    /** Two letters shown in the list icon. */
-    public static String initials(String type) {
-        if (GITHUB.equals(type)) return "gh";
-        if (GITLAB.equals(type)) return "gl";
-        if (CODEBERG.equals(type)) return "co";
-        if (FDROID.equals(type)) return "fd";
-        return "??";
+    /** Group title for a source type. */
+    public static String label(String type) {
+        if (GITHUB.equals(type)) return "GitHub";
+        if (GITLAB.equals(type)) return "GitLab";
+        if (CODEBERG.equals(type)) return "Codeberg";
+        if (FDROID.equals(type)) return "F-Droid";
+        return "Other";
     }
 
     /** owner/repo style label, or the input itself when it cannot be parsed. */

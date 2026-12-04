@@ -2,25 +2,23 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/row"
     style="@style/HorizontalList_BG2"
-    android:background="@color/crust"
     android:layout_marginBottom="@dimen/space_between_elements"
+    android:background="@color/crust"
     android:clickable="true"
     android:focusable="true">
 
     <FrameLayout
         android:id="@+id/app_icon_bg"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:background="@drawable/px_circle"
-        android:tag="accent">
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:paddingBottom="@dimen/space_between_elements">
 
-        <TextView
-            android:id="@+id/app_icon_text"
-            style="@style/Text"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:tag="base"
-            android:textSize="@dimen/small" />
+        <ImageView
+            android:id="@+id/release_icon"
+            style="@style/Icon32"
+            android:importantForAccessibility="no"
+            android:src="@drawable/px_android"
+            android:tag="success" />
     </FrameLayout>
 
     <View style="@style/SeparatorListHorizontal" />
@@ -52,8 +50,15 @@
         <TextView
             android:id="@+id/app_version"
             style="@style/Text"
-            android:textColor="@color/disabled"
             android:layout_width="wrap_content"
+            android:textColor="@color/disabled"
+            android:textSize="@dimen/small" />
+
+        <TextView
+            android:id="@+id/app_size"
+            style="@style/Text"
+            android:layout_width="wrap_content"
+            android:textColor="@color/disabled"
             android:textSize="@dimen/small" />
     </LinearLayout>
 </LinearLayout>

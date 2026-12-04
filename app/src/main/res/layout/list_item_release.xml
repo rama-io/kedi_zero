@@ -18,7 +18,7 @@
             style="@style/Icon32"
             android:importantForAccessibility="no"
             android:src="@drawable/px_android"
-            android:tag="accent" />
+            android:tag="success" />
     </FrameLayout>
 
     <View style="@style/SeparatorListHorizontal" />
@@ -36,11 +36,6 @@
 
         <TextView
             android:id="@+id/release_file"
-            style="@style/Text"
-            android:textSize="@dimen/small" />
-
-        <TextView
-            android:id="@+id/release_date"
             style="@style/Text"
             android:textSize="@dimen/small" />
 
@@ -66,8 +61,16 @@
         android:gravity="end">
 
         <TextView
+            android:id="@+id/release_date"
+            style="@style/Text"
+            android:textColor="@color/disabled"
+            android:layout_width="wrap_content"
+            android:textSize="@dimen/small" />
+
+        <TextView
             android:id="@+id/file_size"
             style="@style/Text"
+            android:textColor="@color/disabled"
             android:layout_width="wrap_content"
             android:textSize="@dimen/small" />
     </LinearLayout>

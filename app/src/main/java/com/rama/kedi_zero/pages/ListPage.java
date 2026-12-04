@@ -2,8 +2,8 @@ package com.rama.kedi_zero.pages;
 
 import android.content.Intent;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -17,19 +17,25 @@ import com.rama.kedi_zero.data.AppStore;
 import com.rama.kedi_zero.data.Installer;
 import com.rama.kedi_zero.data.SourceUrl;
 import com.rama.kedi_zero.data.UpdateChecker;
+import com.rama.kedi_zero.helpers.FileSizes;
 import com.rama.kedi_zero.helpers.Haptics;
 import com.rama.kedi_zero.helpers.Tasks;
 import com.rama.kedi_zero.helpers.Versions;
 import com.rama.kedi_zero.managers.FontManager;
 import com.rama.kedi_zero.managers.ZoomManager;
 import com.rama.kedi_zero.objects.AppEntry;
+import com.rama.kedi_zero.widgets.WdCollapsibleSection;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** The main page: every tracked app with its installed and latest version. */
 public final class ListPage {
-    /** Icon circle opacity while there is nothing new. It is full when an update is available. */
-    private static final float ICON_IDLE_ALPHA = 0.4f;
+    /** Icon opacity when an update is waiting or the app is not installed. It is full when everything is fine. */
+    private static final float ICON_DIM_ALPHA = 0.4f;
+
+    private static final String[] GROUP_ORDER = {
+            SourceUrl.GITHUB, SourceUrl.GITLAB, SourceUrl.CODEBERG, SourceUrl.FDROID};
 
     private final Main main;
     private final View root;
@@ -109,20 +115,49 @@ public final class ListPage {
         container.removeAllViews();
         List<AppEntry> entries = AppStore.get(main).all();
         empty.setVisibility(entries.isEmpty() ? View.VISIBLE : View.GONE);
-        for (AppEntry e : entries) {
-            container.addView(buildRow(e));
+        boolean first = true;
+        for (String type : GROUP_ORDER) {
+            List<AppEntry> group = new ArrayList<>();
+            for (AppEntry e : entries) {
+                if (type.equals(e.sourceType)) group.add(e);
+            }
+            if (group.isEmpty()) continue;
+            if (!first) container.addView(gap());
+            first = false;
+            container.addView(buildGroup(type, group));
         }
     }
 
-    private View buildRow(final AppEntry e) {
-        View row = LayoutInflater.from(main).inflate(R.layout.list_item_app, container, false);
+    /** One collapsible group per source, titled with the source name. */
+    private View buildGroup(String type, List<AppEntry> apps) {
+        WdCollapsibleSection section = new WdCollapsibleSection(main);
+        section.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        section.setHeader(SourceUrl.label(type));
+        section.setKey("list:section:" + type);
+        for (AppEntry e : apps) {
+            section.getContent().addView(buildRow(e, section.getContent()));
+        }
+        FontManager.apply(section, FontManager.getJersey25(main));
+        ZoomManager.apply(main, section);
+        return section;
+    }
+
+    private View gap() {
+        View v = new View(main);
+        v.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                main.getResources().getDimensionPixelSize(R.dimen.space_between_elements)));
+        return v;
+    }
+
+    private View buildRow(final AppEntry e, ViewGroup parent) {
+        View row = LayoutInflater.from(main).inflate(R.layout.list_item_app, parent, false);
         FontManager.apply(row, FontManager.getJersey25(main));
         ((TextView) row.findViewById(R.id.app_title)).setText(FontManager.sanitizeForFont(e.name));
         ((TextView) row.findViewById(R.id.app_id)).setText(FontManager.sanitizeForFont(e.pkg.isEmpty() ? SourceUrl.shortName(e.url) : e.pkg));
-        ((TextView) row.findViewById(R.id.app_icon_text)).setText(SourceUrl.initials(e.sourceType));
 
         boolean update = UpdateChecker.hasUpdate(main, e);
-        row.findViewById(R.id.app_icon_bg).setAlpha(update ? 1f : ICON_IDLE_ALPHA);
+        boolean installedOk = Installer.installedName(main, e) != null;
+        row.findViewById(R.id.app_icon_bg).setAlpha(installedOk && !update ? 1f : ICON_DIM_ALPHA);
 
         String installed = Installer.installedName(main, e);
         String shown;
@@ -135,13 +170,21 @@ public final class ListPage {
         }
         ((TextView) row.findViewById(R.id.app_version)).setText(FontManager.sanitizeForFont(shown));
 
+        // Size of the installed apk, same format as the sizes in the versions list.
+        TextView sizeView = row.findViewById(R.id.app_size);
+        long size = Installer.installedSize(main, e);
+        if (size > 0) {
+            sizeView.setText(FontManager.sanitizeForFont(FileSizes.format(size)));
+        } else {
+            sizeView.setVisibility(View.GONE);
+        }
+
         final String id = e.id;
         row.setOnClickListener(Haptics.onClick(v -> {
             Intent intent = new Intent(main, AppDetail.class);
             intent.putExtra(AppDetail.EXTRA_ID, id);
             main.startActivity(intent);
         }));
-        ZoomManager.apply(main, row);
         return row;
     }
 

@@ -75,6 +75,23 @@ public class WdCollapsibleSection extends LinearLayout {
         }
     }
 
+    // ---- for sections built in code (the list groups) -----------------------------------------
+
+    public void setHeader(String text) {
+        labelView.setText(text);
+    }
+
+    /** Remembers the open/closed state under this key and applies the saved state right away. */
+    public void setKey(String newKey) {
+        key = newKey;
+        applyState(loadState());
+    }
+
+    /** Where the group's children go. */
+    public LinearLayout getContent() {
+        return content;
+    }
+
     private void toggle() {
         boolean next = !isExpanded();
         applyState(next);
