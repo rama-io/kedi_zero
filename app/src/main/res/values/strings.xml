@@ -80,6 +80,12 @@
     <string name="toast_install_done">Installed</string>
     <string name="toast_install_cancelled">Install cancelled</string>
     <string name="toast_install_failed">Install failed: %1$s</string>
+    <string name="notif_channel_downloads">Downloads</string>
+    <string name="notif_channel_installs">Install requests</string>
+    <string name="notif_downloading">Downloading %1$s</string>
+    <string name="notif_tap_install">Download finished. Tap to install.</string>
+    <string name="notif_tap_review">Download finished. Tap to review.</string>
+    <string name="err_download_running">Another download is already running</string>
     <string name="toast_allow_installs">Allow installs from this app, then try again</string>
     <string name="toast_source_saved">Source updated</string>
     <string name="toast_checked">Checked %1$d, failed %2$d</string>

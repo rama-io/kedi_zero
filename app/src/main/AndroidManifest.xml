@@ -8,6 +8,10 @@
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Downloads run in a foreground service with a progress notification, and ask for the install with one. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Lets us read the installed version of any tracked package. -->
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
@@ -19,9 +23,6 @@
         tools:node="remove" />
     <uses-permission
         android:name="android.permission.CAMERA"
-        tools:node="remove" />
-    <uses-permission
-        android:name="android.permission.FOREGROUND_SERVICE"
         tools:node="remove" />
     <uses-permission
         android:name="android.permission.ACCESS_FINE_LOCATION"
@@ -69,9 +70,6 @@
         android:name="android.permission.SYSTEM_ALERT_WINDOW"
         tools:node="remove" />
     <uses-permission
-        android:name="android.permission.POST_NOTIFICATIONS"
-        tools:node="remove" />
-    <uses-permission
         android:name="android.permission.BLUETOOTH"
         tools:node="remove" />
     <uses-permission
@@ -102,7 +100,8 @@
 
         <activity
             android:name=".activities.AppDetail"
-            android:exported="false" />
+            android:exported="false"
+            android:launchMode="singleTop" />
 
         <activity
             android:name=".activities.Main"
@@ -118,6 +117,11 @@
             android:name=".data.UpdateJob"
             android:exported="true"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <service
+            android:name=".data.DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <receiver
             android:name=".data.InstallReceiver"

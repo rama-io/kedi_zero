@@ -2,16 +2,15 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/row"
     style="@style/HorizontalList_BG2"
-    android:layout_marginBottom="@dimen/space_between_elements"
     android:background="@color/crust"
+    android:layout_marginBottom="@dimen/space_between_elements"
     android:clickable="true"
     android:focusable="true">
 
     <FrameLayout
         android:id="@+id/app_icon_bg"
         android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:paddingBottom="@dimen/space_between_elements">
+        android:layout_height="match_parent">
 
         <ImageView
             android:id="@+id/release_icon"
@@ -50,15 +49,15 @@
         <TextView
             android:id="@+id/app_version"
             style="@style/Text"
-            android:layout_width="wrap_content"
             android:textColor="@color/disabled"
+            android:layout_width="wrap_content"
             android:textSize="@dimen/small" />
 
         <TextView
             android:id="@+id/app_size"
             style="@style/Text"
-            android:layout_width="wrap_content"
             android:textColor="@color/disabled"
+            android:layout_width="wrap_content"
             android:textSize="@dimen/small" />
     </LinearLayout>
 </LinearLayout>

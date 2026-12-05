@@ -8,6 +8,8 @@ import android.os.Build;
 import android.widget.Toast;
 
 import com.rama.kedi_zero.R;
+import com.rama.kedi_zero.activities.BaseActivity;
+import com.rama.kedi_zero.objects.AppEntry;
 import com.rama.kedi_zero.managers.FontManager;
 
 /** Receives the result of an install session and opens the system confirmation when needed. */
@@ -20,14 +22,28 @@ public class InstallReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+        // Anything but "waiting for the user" ends the request, so its notification can go.
+        if (status != PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            Notifier.cancel(context, Notifier.idFor(intent.getStringExtra(EXTRA_ENTRY_ID)));
+        }
         switch (status) {
             case PackageInstaller.STATUS_PENDING_USER_ACTION:
                 Intent confirm = confirmIntent(intent);
                 if (confirm != null) {
                     confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    context.startActivity(confirm);
+                    if (BaseActivity.isVisible()) {
+                        context.startActivity(confirm);
+                    } else {
+                        // Android does not let a background app open screens, so ask with a notification.
+                        String entryId = intent.getStringExtra(EXTRA_ENTRY_ID);
+                        AppEntry entry = entryId == null ? null : AppStore.get(context).find(entryId);
+                        Notifier.post(context, Notifier.idFor(entryId),
+                                entry == null ? context.getString(R.string.app_name) : entry.name,
+                                context.getString(R.string.notif_tap_install),
+                                Notifier.activity(context, Notifier.idFor(entryId) + 2, confirm));
+                    }
                 }
-                break;
+                return;
             case PackageInstaller.STATUS_SUCCESS:
                 String id = intent.getStringExtra(EXTRA_ENTRY_ID);
                 String tag = intent.getStringExtra(EXTRA_TAG);

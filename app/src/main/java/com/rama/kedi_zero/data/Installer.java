@@ -77,6 +77,11 @@ public final class Installer {
         }
     }
 
+    /** The file the last download was written to. May not exist. */
+    public static File cachedApk(Context context) {
+        return new File(new File(context.getCacheDir(), "apks"), "download.apk");
+    }
+
     public static PackageInfo archiveInfo(Context context, File apk) {
         return context.getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), 0);
     }

@@ -1,6 +1,8 @@
 package com.rama.kedi_zero.activities;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Build;
@@ -16,6 +18,8 @@ import android.widget.Toast;
 
 import com.rama.kedi_zero.R;
 import com.rama.kedi_zero.data.AppStore;
+import com.rama.kedi_zero.data.DownloadService;
+import com.rama.kedi_zero.data.DownloadState;
 import com.rama.kedi_zero.data.Installer;
 import com.rama.kedi_zero.data.SourceUrl;
 import com.rama.kedi_zero.data.Sources;
@@ -43,6 +47,10 @@ import java.util.List;
  */
 public class AppDetail extends BaseActivity {
     public static final String EXTRA_ID = "id";
+    /** Set by the "download ready, tap to review" notification: run the checks on the cached apk. */
+    public static final String EXTRA_REVIEW_TAG = "review_tag";
+    public static final String EXTRA_REVIEW_FILE = "review_file";
+    private static final int REQ_NOTIFICATIONS = 7;
 
     private AppEntry entry;
     private View root;
@@ -52,10 +60,7 @@ public class AppDetail extends BaseActivity {
     private Button refreshButton;
     private List<Release> releases = new ArrayList<>();
     private boolean loading;
-    private boolean downloading;
     private static final float ICON_IDLE_ALPHA = 0.4f;
-    private String activeTag, activeFile;
-    private int activePercent;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -88,6 +93,7 @@ public class AppDetail extends BaseActivity {
 
         updateHeader();
         loadReleases();
+        handleReview();
     }
 
     @Override
@@ -233,11 +239,11 @@ public class AppDetail extends BaseActivity {
                         ? Versions.same(entry.installedTag, rel.tag) && entry.installedFile.equals(asset.name)
                         : Versions.same(installedName, rel.tag));
                 row.findViewById(R.id.release_icon).setAlpha(marked ? 1f : ICON_IDLE_ALPHA);
-                if (rel.tag.equals(activeTag) && asset.name.equals(activeFile)) {
+                if (DownloadState.isFor(entry.id, rel.tag, asset.name)) {
                     final View track = row.findViewById(R.id.progress_track);
                     final View fill = row.findViewById(R.id.progress_fill);
                     track.setVisibility(View.VISIBLE);
-                    track.post(() -> setFill(track, fill, activePercent));
+                    track.post(() -> setFill(track, fill, DownloadState.percent()));
                 }
                 row.setOnClickListener(Haptics.onClick(v -> confirmSwitch(rel, asset)));
                 ZoomManager.apply(this, row);
@@ -265,31 +271,96 @@ public class AppDetail extends BaseActivity {
         fill.setLayoutParams(lp);
     }
 
-    /** Finds the row of the file being downloaded in the current list, if it is on screen. */
-    private void showProgress(String tag, String file, int percent) {
-        activeTag = tag;
-        activeFile = file;
-        activePercent = percent;
+    /** Shows the running download on its row, and hides every other bar. */
+    private void showProgress() {
         for (int i = 0; i < versions.getChildCount(); i++) {
             View row = versions.getChildAt(i);
             TextView t = row.findViewById(R.id.release_tag);
             TextView f = row.findViewById(R.id.release_file);
             View track = row.findViewById(R.id.progress_track);
-            boolean mine = tag != null && t.getText().toString().equals(FontManager.sanitizeForFont(tag))
-                    && f.getText().toString().equals(FontManager.sanitizeForFont(file));
+            boolean mine = DownloadState.isActive() && isRowOf(t, f);
             if (mine) {
                 track.setVisibility(View.VISIBLE);
-                setFill(track, row.findViewById(R.id.progress_fill), percent);
+                setFill(track, row.findViewById(R.id.progress_fill), DownloadState.percent());
             } else {
                 track.setVisibility(View.GONE);
             }
         }
     }
 
+    private boolean isRowOf(TextView tagView, TextView fileView) {
+        String tag = tagView.getText().toString();
+        String file = fileView.getText().toString();
+        for (Release rel : releases) {
+            if (!FontManager.sanitizeForFont(rel.tag).equals(tag)) continue;
+            for (Release.Asset asset : rel.assets) {
+                if (FontManager.sanitizeForFont(asset.name).equals(file)
+                        && DownloadState.isFor(entry.id, rel.tag, asset.name)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Hears from the download service while this screen is showing. */
+    private final DownloadState.Listener downloadListener = new DownloadState.Listener() {
+        @Override
+        public void onProgress() {
+            if (alive()) showProgress();
+        }
+
+        @Override
+        public boolean onFinished(String entryId, String tag, String file, File apk, String error) {
+            if (!alive() || entry == null || !entry.id.equals(entryId)) return false;
+            showProgress();
+            if (apk == null) {
+                toast(error == null ? getString(R.string.err_download) : error);
+            } else {
+                afterDownload(tag, file, apk);
+            }
+            return true;
+        }
+    };
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        DownloadState.setListener(downloadListener);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        DownloadState.clearListener(downloadListener);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleReview();
+    }
+
+    /** Coming from the "tap to review" notification: continue with the file that was downloaded. */
+    private void handleReview() {
+        Intent intent = getIntent();
+        String tag = intent.getStringExtra(EXTRA_REVIEW_TAG);
+        String file = intent.getStringExtra(EXTRA_REVIEW_FILE);
+        if (tag == null || file == null || entry == null) return;
+        intent.removeExtra(EXTRA_REVIEW_TAG);
+        intent.removeExtra(EXTRA_REVIEW_FILE);
+        File apk = Installer.cachedApk(this);
+        if (apk.exists()) afterDownload(tag, file, apk);
+    }
+
     // ---- switching version ------------------------------------------------------------------
 
     private void confirmSwitch(final Release rel, final Release.Asset asset) {
-        if (downloading) return;
+        if (DownloadState.isActive()) {
+            toast(getString(R.string.err_download_running));
+            return;
+        }
         DialogHelper.confirm(this,
                 getString(R.string.dialog_switch_title, rel.tag),
                 getString(R.string.dialog_switch_message, asset.name),
@@ -298,7 +369,7 @@ public class AppDetail extends BaseActivity {
     }
 
     private void beginInstall(final Release rel, final Release.Asset asset) {
-        if (downloading) return;
+        if (DownloadState.isActive()) return;
         if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
             Toast.makeText(this, R.string.toast_allow_installs, Toast.LENGTH_LONG).show();
             Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
@@ -309,46 +380,16 @@ public class AppDetail extends BaseActivity {
             }
             return;
         }
-        download(rel, asset);
+        // The progress and the install request are notifications; the download goes ahead either way.
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFICATIONS);
+        }
+        DownloadService.start(this, entry, rel, asset);
+        showProgress();
     }
 
-    private void download(final Release rel, final Release.Asset asset) {
-        downloading = true;
-        showProgress(rel.tag, asset.name, 0);
-        Tasks.io(() -> {
-            File file = null;
-            String error = null;
-            try {
-                file = Installer.download(this, asset, percent -> Tasks.main(() -> {
-                    if (alive() && downloading) showProgress(rel.tag, asset.name, percent);
-                }));
-            } catch (IOException e) {
-                String reason = e instanceof javax.net.ssl.SSLException
-                        ? getString(R.string.err_download_tls)
-                        : e.getMessage();
-                error = reason == null || reason.isEmpty()
-                        ? getString(R.string.err_download)
-                        : getString(R.string.err_download_reason, reason);
-            }
-            final File apk = file;
-            final String failure = error;
-            Tasks.main(() -> {
-                downloading = false;
-                activeTag = null;
-                activeFile = null;
-                if (!alive()) return;
-                showProgress(null, null, 0);
-                if (failure != null || apk == null) {
-                    toast(failure != null ? failure : getString(R.string.err_download));
-                    return;
-                }
-                setStatus(null);
-                afterDownload(rel, asset, apk);
-            });
-        });
-    }
-
-    private void afterDownload(final Release rel, final Release.Asset asset, final File apk) {
+    private void afterDownload(final String tag, final String fileName, final File apk) {
         PackageInfo info = Installer.archiveInfo(this, apk);
         if (info == null || info.packageName == null) {
             toast(getString(R.string.err_invalid_apk));
@@ -365,7 +406,7 @@ public class AppDetail extends BaseActivity {
                         entry.pkg = apkPkg;
                         AppStore.get(this).update(entry);
                         updateHeader();
-                        afterDownload(rel, asset, apk);
+                        afterDownload(tag, fileName, apk);
                     });
             return;
         }
@@ -384,7 +425,7 @@ public class AppDetail extends BaseActivity {
             return;
         }
         try {
-            Installer.install(this, apk, entry.id, rel.tag, asset.name);
+            Installer.install(this, apk, entry.id, tag, fileName);
             Toast.makeText(this, R.string.toast_install_waiting, Toast.LENGTH_SHORT).show();
         } catch (IOException | RuntimeException e) {
             toast(getString(R.string.err_install_start));
